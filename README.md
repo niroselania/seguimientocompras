@@ -21,6 +21,17 @@ Para activarlo en Portainer, configura `TELEGRAM_BOT_TOKEN` y `TELEGRAM_ALLOWED_
 
 Esta integración usa consulta periódica. No puede funcionar al mismo tiempo que un webhook ni con otro consumidor de actualizaciones del mismo bot.
 
+## Avisos de cupo por mail
+
+Al guardar o editar una compra del semestre vigente, el sistema revisa el total de esa persona:
+
+- Al llegar al 75% del cupo, le envía un aviso de que está cerca del límite.
+- Al superar el cupo, le envía un aviso de que lo superó.
+
+Cada aviso se envía una sola vez por persona, nivel y semestre, al mail de su compra más reciente, con copia a `NOTIFY_CC` (por defecto `Albertina.Feeney@patagonia.com`). Si el envío falla, la compra se guarda igual y el error queda en el registro del contenedor.
+
+Para activarlo en Portainer, configura `SMTP_USER` (casilla de Microsoft 365 que envía), `SMTP_PASSWORD` y, si corresponde, `SMTP_FROM`. El servidor por defecto es `smtp.office365.com`, puerto `587`. Si la conexión por el 587 se corta, se puede usar el puerto `465` (conexión cifrada directa), por ejemplo `smtp.gmail.com` con `SMTP_PORT=465`. La casilla debe tener habilitado el envío SMTP autenticado (SMTP AUTH) en Microsoft 365. Guarda la contraseña como secreto.
+
 ## Portainer
 
 1. Subir esta carpeta como stack o repositorio.

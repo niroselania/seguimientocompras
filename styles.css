@@ -15,6 +15,7 @@
   --gold: #f4cc5d;
   --red: #ff7b85;
   --red-bg: rgba(255, 94, 110, .11);
+  --orange: #ffa94d;
   --shadow: 0 18px 48px rgba(0, 0, 0, .16);
 }
 
@@ -35,6 +36,7 @@
   --gold: #a87909;
   --red: #c74755;
   --red-bg: rgba(199, 71, 85, .09);
+  --orange: #d9730d;
   --shadow: 0 12px 32px rgba(44, 65, 92, .07);
 }
 
@@ -134,6 +136,29 @@ input[readonly] { color: #a8b5c8; background: #151e2e; }
 .actions { display: flex; align-items: center; gap: 9px; }
 .warning { margin-top: 14px; padding: 12px 14px; border: 1px solid rgba(244,204,93,.35); border-radius: 8px; color: #f1ce73; background: rgba(244,204,93,.08); font-size: 11px; font-weight: 600; line-height: 1.55; }
 .warning.danger { border-color: rgba(255,123,133,.42); color: #ff9da5; background: var(--red-bg); }
+
+/* Semáforo de cupo */
+.status-panel { margin: 0 0 21px; padding: 15px 16px 12px; }
+.status-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+.status-head p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.status-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--muted); font-size: 10px; }
+.status-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.status-legend b { color: var(--text); font-weight: 700; }
+.light { display: inline-block; width: 9px; height: 9px; flex: 0 0 auto; border-radius: 50%; }
+.light.red { background: var(--red); }
+.light.orange { background: var(--orange); }
+.light.green { background: var(--green); }
+.status-list { display: flex; gap: 8px; margin: 0; padding: 0 0 8px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; }
+.status-item { display: flex; align-items: center; gap: 9px; flex: 0 0 190px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-raised); scroll-snap-align: start; }
+.status-item.red { border-color: rgba(255,123,133,.4); }
+.status-item.orange { border-color: rgba(255,169,77,.4); }
+.status-name { flex: 1; min-width: 0; overflow: hidden; color: var(--text); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.status-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; font-weight: 400; }
+.status-pct { color: var(--muted); font-size: 10px; font-weight: 700; }
+.status-pct.red { color: var(--red); }
+.status-pct.orange { color: var(--orange); }
+.status-test-button { min-height: 30px; margin-left: auto; padding: 0 11px; font-size: 10px; }
+.status-empty { padding: 6px 2px; color: var(--muted); font-size: 11px; }
 
 .records-section { margin-top: 31px; }
 .records-heading { margin-bottom: 14px; }

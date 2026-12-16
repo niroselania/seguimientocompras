@@ -105,8 +105,46 @@ function renderRows() {
     </tr>`).join("");
 }
 
+const WARNING_RATIO = 0.75;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+}
+
+function statusLevel(item) {
+  const limit = item.total + item.available;
+  const ratio = limit > 0 ? item.total / limit : 0;
+  if (item.exceeds_limit) return { level: "red", rank: 0, ratio };
+  if (ratio >= WARNING_RATIO) return { level: "orange", rank: 1, ratio };
+  return { level: "green", rank: 2, ratio };
+}
+
+function renderStatusPanel(summaries) {
+  const listEl = document.querySelector("#statusList");
+  const items = summaries
+    .map((item) => ({ ...item, ...statusLevel(item) }))
+    .sort((a, b) => a.rank - b.rank || b.ratio - a.ratio || a.full_name.localeCompare(b.full_name, "es"));
+  const counts = { red: 0, orange: 0, green: 0 };
+  items.forEach((item) => { counts[item.level] += 1; });
+  document.querySelector("#countRed").textContent = counts.red;
+  document.querySelector("#countOrange").textContent = counts.orange;
+  document.querySelector("#countGreen").textContent = counts.green;
+  if (!items.length) {
+    listEl.innerHTML = `<li class="status-empty">Todavía no hay personas registradas.</li>`;
+    return;
+  }
+  const labels = { red: "Cupo superado", orange: "Cerca del cupo", green: "Sin problema" };
+  listEl.innerHTML = items.map((item) => `
+    <li class="status-item ${item.level}" title="${escapeHTML(item.full_name)} · ${labels[item.level]}">
+      <i class="light ${item.level}" aria-label="${labels[item.level]}"></i>
+      <span class="status-name">${escapeHTML(item.full_name)}<small>${pesos.format(item.total)}</small></span>
+      <span class="status-pct ${item.level}">${Math.round(item.ratio * 100)}%</span>
+    </li>`).join("");
+}
+
 async function renderSummaries() {
   const summaries = await api("/api/summaries");
+  renderStatusPanel(summaries);
   const top = summaries.slice(0, 4);
   summaryGrid.innerHTML = top.map((item) => `
     <article class="summary-card ${item.exceeds_limit ? "exceeded" : ""}">
@@ -180,6 +218,8 @@ function populateExportPeriods(anchorValue, currentStartValue) {
     option.textContent = period.label;
     exportPeriod.append(option);
   });
+  const currentValue = periods.length ? periods[0].value : "all";
+  exportPeriod.value = currentValue;
 }
 
 function populateExportPeople(employees) {
@@ -215,6 +255,17 @@ form.addEventListener("submit", async (event) => {
 });
 
 cancelButton.addEventListener("click", resetForm);
+
+document.querySelector("#testEmailButton").addEventListener("click", async () => {
+  const to = prompt("¿A qué mail querés enviar la prueba?");
+  if (!to) return;
+  try {
+    const result = await api("/api/test-email", { method: "POST", body: JSON.stringify({ to: to.trim() }) });
+    alert(result.message);
+  } catch (error) {
+    alert(`No se envió el mail de prueba.\n\n${error.message}`);
+  }
+});
 searchEl.addEventListener("input", () => loadPurchases());
 exportPeriod.addEventListener("change", updateExportLink);
 exportPerson.addEventListener("change", updateExportLink);
